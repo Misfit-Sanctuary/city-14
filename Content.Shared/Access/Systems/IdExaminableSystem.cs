@@ -1,5 +1,4 @@
 using Content.Shared.Access.Components;
-using Content.Shared._Misfits.CivicPoints;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.PDA;
@@ -55,33 +54,27 @@ public sealed partial class IdExaminableSystem : EntitySystem
             if (TryComp(idUid, out PdaComponent? pda) &&
                 TryComp<IdCardComponent>(pda.ContainedId, out var id))
             {
-                return GetNameJobAndPriority(new Entity<IdCardComponent>(pda.ContainedId.Value, id));
+                return GetNameAndJob(id);
             }
             // ID Card
             if (TryComp(idUid, out id))
             {
-                return GetNameJobAndPriority(new Entity<IdCardComponent>(idUid.Value, id));
+                return GetNameAndJob(id);
             }
         }
         return null;
     }
 
-    private string GetNameJobAndPriority(Entity<IdCardComponent> id)
+    private string GetNameAndJob(IdCardComponent id)
     {
-        var jobSuffix = string.IsNullOrWhiteSpace(id.Comp.LocalizedJobTitle) ? string.Empty : $" ({id.Comp.LocalizedJobTitle})";
+        var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";
 
-        var val = string.IsNullOrWhiteSpace(id.Comp.FullName)
-            ? Loc.GetString(id.Comp.NameLocId,
+        var val = string.IsNullOrWhiteSpace(id.FullName)
+            ? Loc.GetString(id.NameLocId,
                 ("jobSuffix", jobSuffix))
-            : Loc.GetString(id.Comp.FullNameLocId,
-                ("fullName", id.Comp.FullName),
+            : Loc.GetString(id.FullNameLocId,
+                ("fullName", id.FullName),
                 ("jobSuffix", jobSuffix));
-
-        if (TryComp<CivicPriorityIdCardComponent>(id, out var civic))
-        {
-            val += "\n" + Loc.GetString("civic-priority-id-examine",
-                ("priority", Loc.GetString(civic.Priority.TitleLocId())));
-        }
 
         return val;
     }
